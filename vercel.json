@@ -1,8 +1,6 @@
 {
-  "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [{ "source": "/", "destination": "/nabih", "permanent": false }],
-  "rewrites": [{ "source": "/(nabih|mohab)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/:who(nabih|mohab)", "destination": "/index.html" }],
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
     { "source": "/audio/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }

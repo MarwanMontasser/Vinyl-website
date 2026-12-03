@@ -27,4 +27,4 @@ Then open http://localhost:3000/nabih. `?who=mohab` also works.
 
 ## Deploy
 
-Import this repo into Vercel as a static project, with no framework and no build command. `vercel.json` maps `/nabih` and `/mohab` to the page and sends `/` to `/nabih`.
+Import this repo into Vercel as a static project, with no framework and no build command. `vercel.json` maps `/nabih` and `/mohab` to the page. The bare `/` shows Nabih.
