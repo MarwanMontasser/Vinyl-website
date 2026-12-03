@@ -83,10 +83,24 @@ export function buildDust(scene, z0, z1) {
 }
 
 /* ---------- title sticker (canvas → texture) ---------- */
+// recolour a torn paper strip: keep its fibre texture and white torn rim, swap the ink colour
+function recolor(img, hex) {
+  const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+  const tr = parseInt(hex.slice(1, 3), 16), tg = parseInt(hex.slice(3, 5), 16), tb = parseInt(hex.slice(5, 7), 16);
+  let sum = 0, n = 0; for (let i = 0; i < a.length; i += 4 * 7) { const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; if (a[i + 3] > 200 && l < 150) { sum += l; n++; } }
+  const base = n ? sum / n : 60;
+  for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11;
+    const rim = clamp((l - 150) / 60, 0, 1), k = l / base; // bright rim pixels stay paper-white
+    a[i] = a[i] * rim + clamp(tr * k, 0, 255) * (1 - rim); a[i + 1] = a[i + 1] * rim + clamp(tg * k, 0, 255) * (1 - rim); a[i + 2] = a[i + 2] * rim + clamp(tb * k, 0, 255) * (1 - rim); }
+  g.putImageData(d, 0, 0); return c; }
 export async function buildTitle(C) {
   const W = 2000, H = 1380, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
-  const [sg, sb, sp, tape] = await Promise.all(['assets/ui/strip-green.webp', 'assets/ui/strip-black.webp', 'assets/ui/strip-paper.webp', 'assets/ui/tape.webp'].map(loadImg));
+  let [sg, sb, sp, tape] = await Promise.all(['assets/ui/strip-green.webp', 'assets/ui/strip-black.webp', 'assets/ui/strip-paper.webp', 'assets/ui/tape.webp'].map(loadImg));
+  // each album can recolour the torn strips (Nabih: green + black, Mohab: black + red)
+  const T = C.title || {};
+  if (T.big) sg = recolor(sg, T.big); if (T.small) sb = recolor(sb, T.small);
   const piece = (img, x, y, w, h, rot, draw) => {
     g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot * Math.PI / 180);
     g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 38; g.shadowOffsetY = 18; g.shadowOffsetX = 6;
@@ -95,13 +109,13 @@ export async function buildTitle(C) {
   };
   // big green strip with the name
   piece(sg, 60, 330, 1880, 470, -2.2, (w, h) => {
-    g.fillStyle = '#EFE9DC'; g.font = `${Math.round(h * .74)}px Anton`; g.textBaseline = 'middle';
+    g.fillStyle = T.bigInk || '#EFE9DC'; g.font = `${Math.round(h * .74)}px Anton`; g.textBaseline = 'middle';
     const t = C.name, sp = h * .05; let tw = 0; for (const ch of t) tw += g.measureText(ch).width + sp; tw -= sp;
     let x = -tw / 2; for (const ch of t) { g.fillText(ch, x, h * .03); x += g.measureText(ch).width + sp; }
   });
   // black strip with the Arabic name
   piece(sb, 1360, 110, 560, 300, 5, (w, h) => {
-    g.fillStyle = '#ECC846'; g.font = `700 ${Math.round(h * .62)}px "Aref Ruqaa"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+    g.fillStyle = T.smallInk || '#ECC846'; g.font = `700 ${Math.round(h * .62)}px "Aref Ruqaa"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
     g.fillText(C.arabic, 0, -h * .06);
   });
   // paper strip with the group name
@@ -115,9 +129,9 @@ export async function buildTitle(C) {
   // yellow sticker
   g.save(); g.translate(1770, 1170); g.rotate(-12 * Math.PI / 180);
   g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 30; g.shadowOffsetY = 14;
-  g.fillStyle = '#ECC846'; g.beginPath(); g.arc(0, 0, 190, 0, 7); g.fill(); g.shadowColor = 'transparent';
+  g.fillStyle = T.sticker || '#ECC846'; g.beginPath(); g.arc(0, 0, 190, 0, 7); g.fill(); g.shadowColor = 'transparent';
   g.strokeStyle = 'rgba(20,22,20,.35)'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 172, 0, 7); g.stroke();
-  g.fillStyle = '#141614'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = T.stickerInk || '#141614'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const ed = (C.edition || 'BIRTHDAY EDITION').split(' ');
   g.font = '96px Anton'; g.fillText(ed[0] || '', 0, -52); g.fillText(ed.slice(1).join(' '), 0, 40);
   g.font = '22px "Rubik Mono One"'; g.fillText(C.edition_sub || '', 0, 118);
@@ -182,6 +196,8 @@ export function buildPile({ P, zones, covered, bounds, seed = 11, maxN = 460 }) 
         for (const q of o.fq) if (polyOverlap(card, q)) { ok = false; break; }
         if (!ok) break;
         if (polyOverlap(card, o.card)) layer = Math.max(layer, o.layer + 1);
+        // margin case: our face's safety box touches a card we don't overlap, which may sit above us
+        else if (fq.some(q => polyOverlap(q, o.card))) { ok = false; break; }
       }
       if (!ok || layer > 9) continue;
       rec.card = card; rec.fq = fq; rec.layer = layer; rec.y = .003 + layer * .0045;
