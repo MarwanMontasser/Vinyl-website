@@ -111,6 +111,8 @@ export async function buildTitle(C) {
   piece(sg, 60, 330, 1880, 470, -2.2, (w, h) => {
     g.fillStyle = T.bigInk || '#EFE9DC'; g.font = `${Math.round(h * .74)}px Anton`; g.textBaseline = 'middle';
     const t = C.name, sp = h * .05; let tw = 0; for (const ch of t) tw += g.measureText(ch).width + sp; tw -= sp;
+    // long names shrink and shift left so they stay clear of the small strip
+    const max = w * .68, k = Math.min(1, max / tw); if (k < 1) { g.translate(-w * .06, h * .03); g.scale(k, k); }
     let x = -tw / 2; for (const ch of t) { g.fillText(ch, x, h * .03); x += g.measureText(ch).width + sp; }
   });
   // black strip with the Arabic name

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nabih Birthday Edition</title>
+<title>Birthday Edition</title>
 <meta name="theme-color" content="#0d0805">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +20,8 @@ body{position:fixed;inset:0;font-family:Caveat,cursive;color:var(--paper)}
   background:rgba(241,237,228,.92);padding:9px 13px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:opacity .5s var(--ease)}
 .pill b{font-weight:400;color:var(--accent)}
 body[data-sec=insp] .pill{opacity:0}
+.credits{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(var(--safe-t) + 32px);padding:8px 13px;font-size:17px;line-height:1.1;color:var(--paper);text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 6px rgba(0,0,0,.9);pointer-events:auto}
+.credits[hidden],body:not([data-sec=entry]) .credits{display:none}
 .rail{position:absolute;right:max(8px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto;transition:opacity .5s var(--ease)}
 .rail button{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center}
 .rail button i{display:block;width:7px;height:7px;border-radius:50%;background:rgba(241,237,228,.4);box-shadow:0 0 0 1px rgba(0,0,0,.25);transition:transform .4s var(--ease),background .4s}
@@ -56,7 +58,8 @@ body[data-sec=entry] .hint::after{content:'';display:block;width:10px;height:10p
 <body data-sec="entry">
 <canvas id="gl" aria-label="A table covered in polaroids, a letter, a record sleeve and a turntable"></canvas>
 <div id="ui">
-  <div class="pill occ"><span id="capCat">GRP-002</span> · <b id="capName">NABIH</b> · 33⅓ RPM</div>
+  <div class="pill occ"><span id="capCat"></span> · <b id="capName"></b> · 33⅓ RPM</div>
+  <a class="credits occ" id="credits" href="#" hidden>Photo credits</a>
   <nav class="rail occ" id="rail" aria-label="Chapters">
     <button data-p="0" aria-label="Start"><i></i></button>
     <button data-p="0.43" aria-label="The letter"><i></i></button>
@@ -66,7 +69,7 @@ body[data-sec=entry] .hint::after{content:'';display:block;width:10px;height:10p
   <button class="close occ" id="close" type="button" aria-label="Put it back">×</button>
   <div class="dock"><div class="hint occ" id="hint"></div><div class="chips occ" id="chips"></div></div>
 </div>
-<div id="loader"><div class="nm">NABIH</div><div class="bar"><i id="ldBar"></i></div><div class="sub">SETTING THE TABLE</div></div>
+<div id="loader"><div class="nm">&nbsp;</div><div class="bar"><i id="ldBar"></i></div><div class="sub">SETTING THE TABLE</div></div>
 <div id="nogl" hidden>This one needs a newer browser. Try opening it in Safari or Chrome.</div>
 <script type="module" src="js/app.js"></script>
 </body>
