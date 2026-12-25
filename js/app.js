@@ -6,13 +6,20 @@ import { buildLetter, buildRecord, buildCover, buildDeck } from './objects.js';
 import { makeAudio } from './audio.js';
 
 const qs = new URLSearchParams(location.search);
-// /nabih or /mohab picks the album; ?who= works too (and the default is nabih)
-const pathSlug = (location.pathname.match(/\/(nabih|mohab)(?:\/|$)/i) || [])[1];
+// /nabih, /mohab or /demo picks the album; ?who= works too (and the default is nabih)
+const pathSlug = (location.pathname.match(/\/(nabih|mohab|demo)(?:\/|$)/i) || [])[1];
 const slug = (qs.get('who') || pathSlug || 'nabih').toLowerCase().replace(/[^a-z0-9-]/g, '');
 const C = S.C = await (await fetch(`config/${slug}.json`)).json();
 for (const [k, v] of Object.entries(C.colors)) document.documentElement.style.setProperty('--' + k, v);
 $('#capName').textContent = C.name; $('#capCat').textContent = C.catalog;
-{ const nm = document.querySelector('#loader .nm'); if (nm) nm.textContent = C.name; document.title = `${C.name.charAt(0)}${C.name.slice(1).toLowerCase()} · Birthday Edition`; }
+if (C.credits_url) { $('#credits').href = C.credits_url; $('#credits').hidden = false; }
+{ const nm = document.querySelector('#loader .nm'); if (nm) nm.textContent = C.name; document.title = C.page_title || `${C.name.charAt(0)}${C.name.slice(1).toLowerCase()} · Birthday Edition`; }
+// the title and the letter are drawn to canvas, so their fonts must be ready first (or give up after a few seconds)
+await Promise.race([
+  Promise.all([['400 40px Anton', C.name], ['700 40px "Aref Ruqaa"', C.arabic + C.group], ['600 40px Caveat', 'a'], ['700 40px Caveat', 'a'], ['400 40px "Rubik Mono One"', 'A']]
+    .map(([f, t]) => document.fonts.load(f, t))).catch(() => {}),
+  new Promise(r => setTimeout(r, 4000)),
+]);
 const setLoad = f => { const b = $('#ldBar'); if (b) b.style.transform = `scaleX(${f})`; };
 
 /* ---------------- renderer / scene ---------------- */

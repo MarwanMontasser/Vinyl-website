@@ -4,6 +4,7 @@ One static site with one album per friend, matching the vinyl gatefold covers.
 
 - `/nabih`: Nabih, GRP-002
 - `/mohab`: Mohab, GRP-001
+- `/demo`: generic showcase album, GRP-000. No friends' photos, names, letters or signatures. Photo credits are at `/credits.html`.
 
 Swipe across a table of polaroids, read the letter, pick up the sleeve, and play the record on the turntable.
 Built with three.js (loaded from jsDelivr). There is no build step.
@@ -27,4 +28,4 @@ Then open http://localhost:3000/nabih. `?who=mohab` also works.
 
 ## Deploy
 
-Import this repo into Vercel as a static project, with no framework and no build command. `vercel.json` maps `/nabih` and `/mohab` to the page. The bare `/` shows Nabih.
+Import this repo into Vercel as a static project, with no framework and no build command. `vercel.json` maps `/nabih`, `/mohab` and `/demo` to the page. The bare `/` shows Nabih.

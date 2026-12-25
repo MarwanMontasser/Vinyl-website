@@ -2,7 +2,7 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/:who(nabih|mohab)",
+      "source": "/:who(nabih|mohab|demo)",
       "destination": "/index.html"
     }
   ],
