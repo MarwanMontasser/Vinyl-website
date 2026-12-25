@@ -185,7 +185,9 @@ function slab(w, d, r, h, bev) { const g = new THREE.ExtrudeGeometry(roundedRect
 function labelTex(text, w = 512, h = 128, fg = '#d9dbdc', bg = null, font = 'Rubik Mono One', size = .34) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
   if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
-  g.fillStyle = fg; g.font = `${Math.round(h * size)}px "${font}"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2);
+  let px = Math.round(h * size); const setF = () => { g.font = `${px}px "${font}"`; }; setF();
+  const tw = g.measureText(text).width, max = w * .94; if (tw > max) { px = Math.floor(px * max / tw); setF(); }   // shrink to fit, so long names aren't cut off
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2);
   return canvasTex(cv); }
 function brushed(w = 512, h = 512, base = 190) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
   g.fillStyle = `rgb(${base},${base + 2},${base + 4})`; g.fillRect(0, 0, w, h);

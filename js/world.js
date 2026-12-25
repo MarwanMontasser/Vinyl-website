@@ -122,7 +122,8 @@ export async function buildTitle(C) {
   });
   // paper strip with the group name
   piece(sp, 170, 800, 1560, 265, 1.6, (w, h) => {
-    g.fillStyle = '#141614'; g.font = `700 ${Math.round(h * .5)}px "Aref Ruqaa"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+    const ar = /[\u0600-\u06FF]/.test(C.group);   // Arabic keeps its calligraphic font, anything else is handwritten
+    g.fillStyle = '#141614'; g.font = ar ? `700 ${Math.round(h * .5)}px "Aref Ruqaa"` : `700 ${Math.round(h * .64)}px Caveat`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = ar ? 'rtl' : 'ltr';
     g.fillText(C.group, 0, -h * .08);
   });
   // tape

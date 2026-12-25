@@ -231,7 +231,7 @@ function photoObject(rc) {
   const back = document.createElement('canvas'); back.width = 512; back.height = Math.round(512 * rc.ch / rc.cw);
   { const g = back.getContext('2d'); g.fillStyle = '#efeae0'; g.fillRect(0, 0, back.width, back.height);
     for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(90,70,40,${Math.random() * .05})`; g.fillRect(Math.random() * 512, Math.random() * back.height, 2, 2); }
-    g.fillStyle = '#2b2f2b'; g.textAlign = 'center'; g.direction = 'rtl'; g.font = `700 ${Math.round(back.width * .085)}px "Aref Ruqaa"`; g.fillText(C.group, back.width / 2, back.height * .45);
+    g.fillStyle = '#2b2f2b'; g.textAlign = 'center'; const ar = /[\u0600-\u06FF]/.test(C.group); g.direction = ar ? 'rtl' : 'ltr'; g.font = ar ? `700 ${Math.round(back.width * .085)}px "Aref Ruqaa"` : `700 ${Math.round(back.width * .1)}px Caveat`; g.fillText(C.group, back.width / 2, back.height * .45);
     g.direction = 'ltr'; g.font = `500 ${Math.round(back.width * .07)}px Caveat`; g.fillStyle = C.colors.accent; g.fillText(`${C.name.toLowerCase()} · no. ${String(rc.gi + 1).padStart(2, '0')}`, back.width / 2, back.height * .62);
     g.font = `${Math.round(back.width * .026)}px "Rubik Mono One"`; g.fillStyle = 'rgba(20,22,20,.45)'; g.fillText(C.catalog, back.width / 2, back.height * .9); }
   const edge = new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: .8 });
